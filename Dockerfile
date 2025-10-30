@@ -4,6 +4,7 @@ RUN sudo apt-get update \
     && sudo apt-get install -y bc sudo wget \
     && sudo apt-get clean
 
-RUN wget -O - https://raw.githubusercontent.com/kupl/MicSE-Public/main/bootstrap.sh | /bin/bash
+COPY bootstrap.sh bootstrap.sh
+RUN /bin/bash bootstrap.sh
 
 WORKDIR /home/opam/MicSE-Public

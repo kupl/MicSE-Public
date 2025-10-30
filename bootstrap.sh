@@ -15,7 +15,7 @@ USABLE_CORES=$((HALF_CORES > 1 ? HALF_CORES : 1))
 # Setup System Dependencies
 echo "[NOTE] Start Setup System Dependencies"
 sudo apt-get update >/dev/null
-PKG_LIST=("cmake" "build-essential" "python2.7" "libgmp-dev" "opam" "ocaml-findlib" "python3" "curl" "python3-distutils" "python3-apt")
+PKG_LIST=("cmake" "build-essential" "python2.7" "libgmp-dev" "python3" "curl" "python3-distutils" "python3-apt")
 for pkg in ${PKG_LIST[@]}; do
   PKG_OK=$(dpkg-query -W --showformat='${Status}\n' $pkg 2>/dev/null | grep "install ok installed")
   if [ "" = "$PKG_OK" ]; then
@@ -46,18 +46,23 @@ echo "[NOTE] End-up Clone MicSE Repository"
 
 # Initialize OPAM
 echo "[NOTE] Start Initialize OPAM with Installing OCAML Dependencies"
-opam init -y --bare >/dev/null
-opam update >/dev/null
+opam init -y --bare
+opam update
 eval $(opam env)
 if [[ ! "$(ocaml --version)" =~ "$OPAM_SWITCH_VERSION" ]]; then
   if [[ "$(opam switch list 2>/dev/null | grep -c "$OPAM_SWITCH_VERSION")" -eq 0 ]]; then
-    opam switch create $OPAM_SWITCH_VERSION >/dev/null
-  else
-    opam switch $OPAM_SWITCH_VERSION >/dev/null
+    opam switch create $OPAM_SWITCH_VERSION
   fi
+  eval $(opam env)
+  opam switch $OPAM_SWITCH_VERSION
 fi
+opam update
+wget https://erratique.ch/software/mtime/releases/mtime-1.2.0.tbz
+tar -xvjf mtime-1.2.0.tbz
+opam pin add mtime mtime-1.2.0
+opam show mtime
 echo "[NOTE] Current OCAML version is $(ocaml --version | grep -P "\d+\.\d+\.\d+" -o)"
-eval $(opam env) && opam install -y -q -j $USABLE_CORES $MICSE_DIR --deps-only
+eval $(opam env) && opam install -vvv -y -j $USABLE_CORES $MICSE_DIR --deps-only
 echo "eval \$(opam env)" >> $HOME_DIR/.bashrc
 echo "[NOTE] End-up Initialize OPAM"
 
@@ -66,7 +71,7 @@ MICSE_BIN_DIR=$MICSE_DIR/bin
 if [[ ! -d "$MICSE_BIN_DIR" ]]; then
   echo "[NOTE] Start Install MicSE"
   eval $(opam env) && cd $MICSE_DIR && make
-  echo "PATH=\$PATH:$MICSE_BIN_DIR" >> $HOME_DIR/.bashrc
+  echo "PATH=\$PATH:/home/opam/MicSE-Public/_build/install/default/bin" >> $HOME_DIR/.bashrc
   echo "[NOTE] End-up Install MicSE"
 fi
 
